@@ -275,7 +275,7 @@ export function ShareDialog({ open, onClose }: ShareDialogProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.985 }}
             transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
-            className="relative max-h-[calc(100vh-2rem)] w-full max-w-[560px] overflow-y-auto overscroll-contain rounded-[20px] border border-white/[0.12] bg-[linear-gradient(160deg,rgba(68,43,41,0.5)_0%,rgba(32,25,31,0.82)_44%,rgba(13,10,18,0.96)_100%)] p-4 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.95)] backdrop-blur-2xl focus:outline-none sm:p-7"
+            className="relative max-h-[calc(100vh-2rem)] w-full max-w-[560px] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[20px] border border-white/[0.12] bg-[linear-gradient(160deg,rgba(68,43,41,0.5)_0%,rgba(32,25,31,0.82)_44%,rgba(13,10,18,0.96)_100%)] p-4 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.95)] backdrop-blur-2xl focus:outline-none sm:p-7"
           >
             <div
               aria-hidden="true"
@@ -361,10 +361,10 @@ export function ShareDialog({ open, onClose }: ShareDialogProps) {
                         </div>
                         <div className="mt-2 flex items-center justify-between border-t border-white/[0.06] pt-2">
                           <span className="text-[8px] uppercase tracking-[0.16em] text-faint">
-                            Scan to open
+                            Scan
                           </span>
-                          <span className="max-w-[92px] truncate text-[8.5px] uppercase tracking-[0.12em] text-sand">
-                            {selected.label}
+                          <span className="text-[8px] uppercase tracking-[0.12em] text-sand">
+                            {selected.id === 'public' ? 'Public' : selected.id === 'lan' ? 'LAN' : 'Local'}
                           </span>
                         </div>
                       </div>

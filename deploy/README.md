@@ -20,13 +20,13 @@ npm ci → npm run build → 把 dist 复制为 public → GitLab Pages 发布
 
 `vite.config.ts` 已设置 `base: './'`，所以站点放在 Pages 的子路径下也能正确加载资源。
 
-Pages 地址由 GitX 分配，格式为：
+Pages 地址由 GitX 分配，本项目当前为：
 
 ```text
-https://bio-age-dashboard-<随机短码>.static.xyaax.com
+https://bio-age-dashboard-83cbf5.static.xyaax.com
 ```
 
-查看方式：仓库 **CI/CD → Pipelines → pages 作业**，或 **Settings → Pages**。当前实际地址见项目 README 的“Live site”。
+查看方式：仓库 **CI/CD → Pipelines → pages 作业**，或 **Settings → Pages**。
 
 ### 自定义域名（例如 `bio-age.xyaax.com`）
 
