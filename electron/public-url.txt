@@ -1,0 +1,8 @@
+# Public website address for the desktop build.
+# Add one http(s) URL below (no quotes). Blank/comment lines are ignored.
+# This file is copied outside app.asar at build time, so it can be replaced in
+# an installed copy. A file with the same name next to a portable .exe also
+# overrides the bundled value. BIOAGE_PUBLIC_URL has the highest priority.
+#
+# Example:
+# https://bio-age-dashboard-a1b2c3.static.xyaax.com

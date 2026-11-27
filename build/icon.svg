@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="70%" cy="12%" r="96%">
+      <stop offset="0" stop-color="#3a2521"/>
+      <stop offset="0.46" stop-color="#1a1218"/>
+      <stop offset="1" stop-color="#090711"/>
+    </radialGradient>
+    <linearGradient id="arc" x1="150" y1="60" x2="430" y2="440">
+      <stop offset="0" stop-color="#fff3e5"/>
+      <stop offset="0.55" stop-color="#e7d2bb"/>
+      <stop offset="1" stop-color="#ae886f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ae886f" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#ae886f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#764a3a" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#764a3a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx="38%" cy="32%" r="68%">
+      <stop offset="0" stop-color="#fdf5ec"/>
+      <stop offset="1" stop-color="#d8bb9f"/>
+    </radialGradient>
+    <clipPath id="clip">
+      <rect x="0" y="0" width="512" height="512" rx="112" ry="112"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clip)">
+    <rect x="0" y="0" width="512" height="512" fill="url(#bg)"/>
+    <circle cx="380" cy="104" r="210" fill="url(#glow)"/>
+    <circle cx="110" cy="470" r="220" fill="url(#warmGlow)"/>
+  </g>
+
+  <rect x="2" y="2" width="508" height="508" rx="110" ry="110" fill="none" stroke="#f4e9dc" stroke-opacity="0.16" stroke-width="2"/>
+
+  <!-- Orbital mark: 150-unit radius, echoing the in-app brand glyph. -->
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#ae886f" stroke-opacity="0.3" stroke-width="9"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="url(#arc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="158 785" transform="rotate(-90 256 256)"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#8b5c46" stroke-width="10" stroke-linecap="round" stroke-dasharray="104 839" transform="rotate(104 256 256)"/>
+  <circle cx="256" cy="256" r="92" fill="none" stroke="#ae886f" stroke-opacity="0.28" stroke-width="5"/>
+  <circle cx="256" cy="256" r="44" fill="url(#core)"/>
+  <circle cx="256" cy="256" r="44" fill="none" stroke="#fff7ee" stroke-opacity="0.4" stroke-width="2"/>
+</svg>

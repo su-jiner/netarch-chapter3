@@ -1,0 +1,31 @@
+stages:
+  - deploy
+
+image: node:20-alpine
+
+variables:
+  # The Pages build never needs the Electron binary; skipping it keeps CI fast.
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+pages:
+  stage: deploy
+  interruptible: true
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run build
+    - rm -rf public
+    - cp -r dist public
+  artifacts:
+    paths:
+      - public
+    expire_in: 30 days
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
