@@ -47,10 +47,12 @@ npm run preview      # http://127.0.0.1:4173
 npm run preview:lan  # 暴露到局域网，手机可直接访问
 ```
 
-`vite.config.ts` 使用 `base: './'`，所以 `dist/` 既能放在域名根目录、GitLab Pages 子路径，
+`vite.config.ts` 使用 `base: './'`，所以 `dist/` 既能放在域名根目录、静态主机子路径，
 也能直接在静态文件服务器或桌面壳里打开。
 
 ## 网站可访问预览
+
+线上地址：**https://su-jiner.github.io/netarch-chapter3/**
 
 页面右上角的 **分享** 按钮打开一个可键盘操作的弹窗：
 
@@ -78,15 +80,25 @@ npm run preview:lan  # 暴露到局域网，手机可直接访问
 3. 安装包 `resources/public-url.txt`
 4. 开发时的 `electron/public-url.txt`
 
-## 部署网站
+## 在线预览与部署
 
-当前仓库的 Pages 地址仍是：
+当前可访问地址：
 
-**https://bio-age-dashboard-83cbf5.static.xyaax.com**
+**https://su-jiner.github.io/netarch-chapter3/**
 
-推送 `main` 后，`.gitlab-ci.yml` 会执行 `npm ci → npm run build → dist 复制为 public`，
-GitLab Pages 即可访问新章节。仓库名和地址可以后续再改成 NetArch 专属路径；目前保留旧地址是
-为了让已分享的链接继续有效。
+站点以静态构建发布在 GitHub Pages 的 `gh-pages` 分支；源码在同一个仓库的 `main` 分支：
+**https://github.com/su-jiner/netarch-chapter3**。`dist/` 里的内容就是部署内容，
+Vite 的 `base: './'` 让它在 `/netarch-chapter3/` 子路径下也能正确加载资源。
+
+更新线上站点：
+
+```bash
+npm run build
+# 将 dist/ 的内容复制到 gh-pages 分支根目录（保留 .nojekyll），提交并推送
+```
+
+GitX 源仓库仍保留完整源码；GitLab Pages 的 CI 配置也在仓库里。当前 GitX 的 HTTPS 写操作
+会被站点防火墙拦截，因此在线预览先走 GitHub Pages，不影响源码与桌面端。
 
 自定义域名 / VPS 部署见 [`deploy/README.md`](deploy/README.md) 与
 [`deploy/nginx.conf`](deploy/nginx.conf)。
@@ -208,8 +220,10 @@ scripts/
 - `npm run build`：TypeScript 零错误，Vite 产物正常。
 - 1280 / 375 两档：无横向溢出；中英文标题、`html lang`、导航、层 tab、封装步进、五题自测
   均通过；axe-core 两档均 **0 violations**（含分享弹窗打开状态）。
+- 公网 https://su-jiner.github.io/netarch-chapter3/ 返回 200；1280 / 375 两档渲染正常，
+  无控制台错误，分享弹窗识别到当前公网地址。
 - 打包后的 x64 与 ia32 便携版均在本机启动成功，窗口标题正确，内置预览服务器返回 HTTP 200；
-  桌面桥返回本机 / 局域网 / 公网三种地址，分享弹窗正常。
+  桌面桥返回本机 / 局域网 / 公网三种地址，分享弹窗正常，公网地址已指向 GitHub Pages。
 - Win7 实机未验证：本机没有 Windows 7 环境，兼容性结论基于 Electron 22 的官方支持范围与
   PE / 运行时检查；正式分发给老机器前，建议先在目标 Win7 SP1 机器上做一次冷启动测试。
 

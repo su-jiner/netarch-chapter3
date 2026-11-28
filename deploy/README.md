@@ -1,123 +1,67 @@
-# Bio-Age 部署手册
+# NetArch 部署手册
 
-这份项目同时支持三条发布路径：
+## 1. 当前线上：GitHub Pages
 
-1. **GitX / GitLab Pages** — 推送到 `main` 后自动构建，零服务器运维。
-2. **自有服务器 + 域名** — 把 `dist/` 上传到 VPS，用 nginx + HTTPS 提供访问。
-3. **桌面 EXE 的“公网地址”** — 把最终域名写进桌面壳，分享面板会同时显示本地、局域网和公网三条链接。
+- 站点：**https://su-jiner.github.io/netarch-chapter3/**
+- 源码：`main` 分支 · **https://github.com/su-jiner/netarch-chapter3**
+- 静态页：`gh-pages` 分支根目录（含 `.nojekyll`）
 
----
-
-## 1. GitX 仓库与 GitLab Pages（已配置）
-
-仓库：`https://gitx.cn.xyaax.com/Sujiner/bio-age-dashboard`
-
-`.gitlab-ci.yml` 会在 `main` 分支执行：
-
-```text
-npm ci → npm run build → 把 dist 复制为 public → GitLab Pages 发布
-```
-
-`vite.config.ts` 已设置 `base: './'`，所以站点放在 Pages 的子路径下也能正确加载资源。
-
-Pages 地址由 GitX 分配，本项目当前为：
-
-```text
-https://bio-age-dashboard-83cbf5.static.xyaax.com
-```
-
-查看方式：仓库 **CI/CD → Pipelines → pages 作业**，或 **Settings → Pages**。
-
-### 自定义域名（例如 `bio-age.xyaax.com`）
-
-1. 在 GitX 仓库 **Settings → Pages → New domain** 添加 `bio-age.xyaax.com`。
-2. 在 DNS 服务商添加记录（以 GitX 页面显示的验证值为准）：
-   - `CNAME  bio-age  <Pages 主机名>`
-   - 若 GitX 要求验证，再加一条 `TXT  _gitlab-pages-verification-code.bio-age  <验证码>`
-3. 回到 GitX 打开 HTTPS / Let's Encrypt。
-4. 用 `curl -I https://bio-age.xyaax.com` 验证 200 和证书。
-
-> 目前 `bio-age.xyaax.com` 在公网 DNS 中**没有记录**；必须先在 DNS 面板添加记录，Pages 才能绑定。域名可以换成任何你已有的子域。
-
----
-
-## 2. 自有服务器（nginx）
-
-适合已有 VPS / 宝塔 / 1Panel 的场景。
-
-### 2.1 本机构建并上传
+更新线上：
 
 ```bash
-npm ci
 npm run build
-
-# 将 dist 的内容上传到服务器（示例路径）
-rsync -avz --delete dist/ USER@SERVER:/var/www/bio-age/
+# 将 dist/ 的内容复制到 gh-pages 分支根目录，保留 .nojekyll
+# 提交并 push gh-pages；GitHub Pages 会自动重新发布
 ```
 
-`/var/www/bio-age/index.html` 必须在站点根目录，不能把 `dist` 文件夹本身传上去。
+`vite.config.ts` 使用 `base: './'`，因此在 `/netarch-chapter3/` 子路径下资源仍可正确加载。
 
-### 2.2 nginx
+## 2. 自有服务器 / nginx
+
+把 `dist/` 的**内容**（不是 dist 文件夹本身）上传到服务器站点根目录，例如
+`/var/www/netarch/`，然后参考 [`nginx.conf`](nginx.conf)：
 
 ```bash
-sudo cp deploy/nginx.conf /etc/nginx/conf.d/bio-age.conf
-sudo nginx -t
-sudo systemctl reload nginx
+rsync -avz --delete dist/ USER@SERVER:/var/www/netarch/
+sudo cp deploy/nginx.conf /etc/nginx/conf.d/netarch.conf
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
-`deploy/nginx.conf` 已包含：
+配置里已包含：
 
-- `try_files` 单页回退
-- 带 hash 的 `/assets/` 长缓存、HTML 不缓存
-- CSP、`nosniff`、`frame-ancestors 'none'` 等响应头
+- SPA fallback：`try_files $uri $uri/ /index.html`
+- hashed assets 一年缓存，`index.html` no-cache
+- CSP、`X-Content-Type-Options`、`Referrer-Policy`
+- gzip / 静态字体缓存
 
-### 2.3 DNS 与 HTTPS
+## 3. 自定义域名与 HTTPS
 
-- DNS：`A  bio-age  <服务器公网 IP>`（IPv6 可再加 `AAAA`）。
-- 证书：
+若使用 `netarch.xyaax.com`：
 
-```bash
-sudo certbot --nginx -d bio-age.xyaax.com
-```
+1. 在 DNS 服务商添加 `A netarch <服务器公网 IP>`（IPv6 可再加 `AAAA`）。
+2. `sudo certbot --nginx -d netarch.xyaax.com`。
+3. `curl -I https://netarch.xyaax.com` 验证 200 与证书。
 
-certbot 会自动补上 443 端口与证书配置。若用宝塔/1Panel，在其面板里申请 Let's Encrypt 并强制 HTTPS 即可。
+若绑定 GitHub Pages：先在仓库 **Settings → Pages → Custom domain** 填域名，再添加
+`CNAME netarch su-jiner.github.io`，等待 DNS 与 HTTPS 签发。
 
----
+> 目前仓库没有配置 `netarch.xyaax.com` 的 DNS 记录；上面的域名只是示例，使用前需先在
+> DNS 面板添加记录。
 
-## 3. 桌面 EXE 的公网地址
+## 4. 桌面端的公网地址
 
-桌面壳按以下优先级读取公网地址：
+桌面壳按以下顺序解析公网地址：
 
-1. 环境变量 `BIOAGE_PUBLIC_URL`
+1. `NETARCH_PUBLIC_URL` 环境变量（兼容旧名 `BIOAGE_PUBLIC_URL`）
 2. 便携版 exe 同目录的 `public-url.txt`
-3. 安装目录 `resources/public-url.txt`（构建时由 `electron/public-url.txt` 复制）
-4. 开发模式下的 `electron/public-url.txt`
+3. 安装包 `resources/public-url.txt`
+4. 开发时的 `electron/public-url.txt`
 
-在 `electron/public-url.txt` 写入一行地址（不要引号）：
+当前 `electron/public-url.txt` 已写入 GitHub Pages 地址。更换域名后修改该文件并重新
+`npm run dist:win`，分享面板的“公网网站”二维码就会指向新地址。
 
-```text
-https://bio-age.xyaax.com
-```
+## 5. GitX 源仓库
 
-然后重新执行：
-
-```bash
-npm run dist:win
-```
-
-分享面板的“Public website”会扫码/复制这个地址。若域名后改，改这个文件再打包；已安装版本也可直接替换 `resources/public-url.txt` 后重启。
-
----
-
-## 4. 验收清单
-
-```bash
-curl -I https://bio-age-dashboard-<短码>.static.xyaax.com
-curl -I https://bio-age.xyaax.com
-```
-
-- 首页 200，`Content-Type: text/html`
-- 页面内字体、CSS、JS 均从同一域名加载（无 Google Fonts 外部请求）
-- 手机扫码打开的是同一份站点
-- 桌面 EXE 的分享面板显示 Local / LAN / Public 三条链接
-- Windows 7 机器需 SP1 + KB4474419 + KB4490628；XP / Vista 不支持
+`https://gitx.cn.xyaax.com/Sujiner/bio-age-dashboard` 仍保留源码和 `.gitlab-ci.yml`。
+如果 GitX 的 HTTPS 写操作被站点防火墙拦截，可继续把 GitHub 作为主发布路径；两边源码
+内容保持一致即可。
