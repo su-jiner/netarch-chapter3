@@ -1,302 +1,219 @@
-# Bio-Age Dashboard — Hero, Share Preview, Web + Windows
+# NetArch — 第 3 章 网络体系结构 · OSI 七层与 TCP/IP
 
-A production-ready, single-page hero experience for **Bio-Age**, a fictional longevity-intelligence
-dashboard. Deep near-black ground, warm copper/clay light, and a dark asymmetric composition with the
-live product panel forming the bright right-hand strip.
+把教材第 3 章「网络体系结构」做成一页可交互、可双语切换、可分享预览的网络原理学习页：
+从分层设计与协议三要素，到 OSI 七层、TCP/IP 四层、数据封装/解封装与两种模型的比较，
+每一节都配一套能直接操作或自动播放的 SVG 原理动画。
 
-The project ships in four forms:
+页面同时提供 **网站、局域网预览、Windows 桌面端** 三种形态。桌面端基于 Electron 22
+（Chromium 108，Electron 最后一条支持 Windows 7 的版本线），覆盖 Windows 7 SP1 / 8 / 8.1 /
+10 / 11 的 64 位与 32 位系统。
 
-1. **Public website** — GitLab Pages, live at
-   **https://bio-age-dashboard-83cbf5.static.xyaax.com**
-2. **LAN web preview** — serve the production build to phones and other computers on the same Wi-Fi.
-3. **Windows desktop app** — Electron 22.3.27 / Chromium 108, packaged for Windows 7 SP1 through
-   Windows 11, with x64 and 32-bit `ia32` builds.
-4. **Share panel** — one in-app dialog with QR codes for local, LAN and public links.
+## 内容与交互
 
-Repository: **https://gitx.cn.xyaax.com/Sujiner/bio-age-dashboard**
+| 区块 | 对应教材 | 交互 |
+| --- | --- | --- |
+| Hero · 数据包旅程 | 章首导读、3.1 | 数据包逐层下移，点击任一图层暂停并查看职责 / PDU / 新增首部 |
+| 章节导览 | 3.1.1 分层设计、3.1.2 网络协议 | 对等通信、服务与被服务、协议三要素卡片；学习 / 素质目标 |
+| OSI 七层 | 3.2.1–3.2.7 | 七个 tab，每层一套独立 SVG 原理动画、协议、设备、地址、类比、考点 |
+| 数据封装实验室 | 3.2.8 | 五阶段步进：应用数据 → TCP 首部 → IP 首部 → 帧头帧尾 → 比特；支持播放 / 暂停 / 重置 |
+| TCP/IP 四层 | 3.3.1–3.3.4 | 四层协议栈 + OSI 七层映射；网络接口层、网际层、传输层、应用层逐层说明 |
+| 模型比较 | 3.4 | OSI 与 TCP/IP 的七行对照，移动端自动转为卡片 |
+| 知识自测 | 全章 | 五道双语单选题，即时判定、解析、回看对应小节、得分与重置 |
 
-## Stack
+## 双语与系统语言
 
-- **Vite 5** + **React 18** + **TypeScript**
-- **Tailwind CSS 3.4** with custom palette tokens
-- **Framer Motion 11** for entrances and micro-interactions
-- **Lucide React** for all iconography
-- **qrcode.react 4** for client-side QR codes (no network request)
-- **Inter** (body) + **Space Grotesk** (display), self-hosted from `@fontsource` — no Google Fonts
-  request, so the page renders identically offline
-- **Electron 22.3.27** + **electron-builder 24.13.3** for the desktop packages
+- 默认 `system`：读取 `navigator.languages`，任一语言以 `zh` 开头即中文，否则英文。
+- 导航栏可手动切到 **自动 / 中 / EN**，选择保存在 `localStorage` 的
+  `netarch.language-mode`，刷新后保持。
+- 监听浏览器 `languagechange`；系统语言变化且仍处于自动模式时即时切换。
+- 同步更新 `<html lang>`、页面标题、meta description、分享弹窗、二维码说明与页脚。
 
-No images or video assets are required — the atmosphere, grain, orbital rings and dashboard are pure
-CSS/SVG, so the page stays crisp at every resolution and loads fast.
+## 技术栈
 
-## Run the website
+- Vite 5 + React 18 + TypeScript
+- Tailwind CSS 3.4，暖黑 `ink #090711` + 铜金 `sand #ae886f` + 薄荷 `signal #93c9c2`
+- Framer Motion 11 负责入场与原理动画；图标用 Lucide React
+- qrcode.react 4 在本地生成二维码，不请求第三方 QR 服务
+- Inter + Space Grotesk 通过 `@fontsource` 本地自托管，离线也能保持排版
+- Electron 22.3.27 + electron-builder 24.13.3
+
+## 本地运行
 
 ```bash
 npm install
-npm run dev          # localhost:5173
-npm run build        # type-check + production build → dist/
-npm run preview      # production preview, localhost:4173
-npm run preview:lan  # production preview exposed on the LAN, port 4173
+npm run dev          # http://localhost:5173
+npm run build        # 类型检查 + 生产构建 → dist/
+npm run preview      # http://127.0.0.1:4173
+npm run preview:lan  # 暴露到局域网，手机可直接访问
 ```
 
-`npm run preview:lan` prints a `Network:` address such as `http://192.168.1.12:4173`. Open that
-address on a phone or another computer on the same Wi-Fi. If Windows Firewall asks, allow Node.js /
-Bio-Age on private networks.
+`vite.config.ts` 使用 `base: './'`，所以 `dist/` 既能放在域名根目录、GitLab Pages 子路径，
+也能直接在静态文件服务器或桌面壳里打开。
 
-`vite.config.ts` uses `base: './'`, so `dist/` works at a domain root, in a GitLab Pages sub-path, or
-inside any static host folder. Upload the **contents** of `dist/` (not the `dist` folder itself).
+## 网站可访问预览
 
-## Share / preview panel
+页面右上角的 **分享** 按钮打开一个可键盘操作的弹窗：
 
-Click **Share** in the navigation bar to open an accessible dialog with:
+- 左侧二维码由当前选中的地址本地生成；
+- 右侧列出可用地址：**公网网站 / 局域网 / 本机**（浏览器里只有当前公网地址，
+  桌面端会从主进程读取三种地址）；
+- **复制链接**、**打开链接**，并带 `navigator.clipboard` 失败时的 `execCommand` 回退；
+- 显示本章四个内容模块，方便接收者知道会看到什么；
+- 焦点陷阱、`Esc` 关闭、`aria-modal`、扫码标题与状态提示均已本地化。
 
-- A **QR code** generated locally for the selected address
-- **Public website** — the deployed Pages or custom domain
-- **Local network** — `http://<LAN-IP>:<port>` from the desktop shell
-- **This computer** — `http://127.0.0.1:<port>` for the desktop window
-- **Copy link** and **Open link** actions, with a clipboard fallback for plain-HTTP LAN origins
+桌面端还会在启动时内置一个只读静态服务器（默认 `0.0.0.0:4173`；端口占用时自动换端口），
+所以同一个 exe 既是离线应用，也能把同一份页面分享给同一 Wi-Fi 下的手机或另一台电脑。
 
-In a normal browser the dialog shares the current public URL. In the Windows desktop app it reads
-the live addresses from the preload bridge. The QR contains the URL itself; nothing is uploaded and
-no third-party QR service is contacted.
+### 桌面端预览菜单
 
-### Desktop preview menu
+- **预览 → 在浏览器中打开网页预览**（`Ctrl+Shift+P`）
+- **预览 → 打开公网网站**
+- **预览 → 复制本机 / 局域网 / 公网链接**
+- **预览 → 显示预览地址…**（含防火墙提示）
 
-- **Preview → Open Web Preview in Browser** (`Ctrl+Shift+P`)
-- **Preview → Open Public Website** (when a public URL is configured)
-- **Preview → Copy Local / LAN / Public Link**
-- **Preview → Show Preview Addresses…** shows all three addresses and the firewall note
+公网地址解析顺序：
 
-### Public URL for the desktop build
+1. 环境变量 `NETARCH_PUBLIC_URL`（兼容旧名 `BIOAGE_PUBLIC_URL`）
+2. 便携版 exe 同目录的 `public-url.txt`
+3. 安装包 `resources/public-url.txt`
+4. 开发时的 `electron/public-url.txt`
 
-`electron/main.cjs` resolves the public address in this order:
+## 部署网站
 
-1. `BIOAGE_PUBLIC_URL` environment variable
-2. `public-url.txt` next to a portable `.exe`
-3. `resources/public-url.txt` in an installed build (copied from `electron/public-url.txt`)
-4. `electron/public-url.txt` during development
+当前仓库的 Pages 地址仍是：
 
-The repository's `electron/public-url.txt` contains the live Pages URL, so packaged EXEs show the
-public address by default. Replace that file and rebuild to change it. A deployed custom domain would
-be written there as well.
+**https://bio-age-dashboard-83cbf5.static.xyaax.com**
 
-## Deploy
+推送 `main` 后，`.gitlab-ci.yml` 会执行 `npm ci → npm run build → dist 复制为 public`，
+GitLab Pages 即可访问新章节。仓库名和地址可以后续再改成 NetArch 专属路径；目前保留旧地址是
+为了让已分享的链接继续有效。
 
-### GitX / GitLab Pages (current path)
+自定义域名 / VPS 部署见 [`deploy/README.md`](deploy/README.md) 与
+[`deploy/nginx.conf`](deploy/nginx.conf)。
 
-Pushing `main` to the GitX repository triggers `.gitlab-ci.yml`:
+## 桌面端
+
+```bash
+npm run desktop      # 构建后用 Electron 打开
+```
+
+安全设置：
+
+- `contextIsolation: true`、`nodeIntegration: false`、`sandbox: true`
+- 渲染进程只能看到冻结的 `window.netArchDesktop`（同时保留 `bioAgeDesktop` 兼容别名）
+- 本地服务器只服务 `dist/`，附带 CSP、`nosniff`、`no-referrer`、`frame-ancestors 'none'`
+- 外部导航限制在本机 / 局域网 / 公网预览地址白名单内
+- 摄像头、麦克风、剪贴板读取等权限请求一律拒绝
+- 老显卡黑屏时，启动加 `--disable-gpu` 或设 `NETARCH_DISABLE_GPU=1` 走软件合成
+
+日志：`%APPDATA%\NetArch\netarch.log`。
+
+## 打包 Windows EXE
+
+```bash
+npm run dist:win        # x64 + ia32，NSIS 安装包 + 便携包
+npm run dist:win:x64    # 仅 64 位
+npm run dist:win:ia32   # 仅 32 位
+```
+
+产物在 `release/`：
+
+| 文件 | 架构 | 适用 |
+| --- | --- | --- |
+| `NetArch-Setup-1.0.0.exe` | x64 + ia32 | 一个安装包覆盖两种架构 |
+| `NetArch-Setup-1.0.0-x64.exe` | x64 | 64 位 Win7 SP1 / 8 / 8.1 / 10 / 11 |
+| `NetArch-Setup-1.0.0-ia32.exe` | 32 位 | 32 位 Win7 SP1 / 8 / 8.1 / 10 |
+| `NetArch-Portable-1.0.0.exe` | x64 + ia32 | 免安装，双架构 |
+| `NetArch-Portable-1.0.0-x64.exe` | x64 | 免安装，64 位 |
+| `NetArch-Portable-1.0.0-ia32.exe` | 32 位 | 免安装，32 位，适合老 Win7 机器 |
+
+安装包是 per-user、无需管理员权限，默认安装到
+`%LOCALAPPDATA%\Programs\NetArch`；便携版启动时解压到临时目录。exe 未签名，SmartScreen
+可能提示“未知发布者”，这是没有代码签名证书的正常现象。
+
+### Windows 兼容边界
+
+| 系统 | 状态 | 说明 |
+| --- | --- | --- |
+| Windows 11 / 10 64 位 | ✅ 已在本机启动验证 | 用 x64 |
+| Windows 10 32 位 | ✅ 运行时支持 | 用 ia32 |
+| Windows 8.1 / 8 | ✅ 运行时支持 | Electron 22 是最后支持线 |
+| Windows 7 SP1 64 位 | ✅ 运行时支持；本机未装实体 Win7，未做实机验证 | 用 x64；需 SP1 + SHA-2 补丁 |
+| Windows 7 SP1 32 位 | ✅ 运行时支持；同上 | 用 ia32；需 SP1 + SHA-2 补丁 |
+| Windows Vista / XP | ❌ | 没有可用的 Chromium / Electron 运行时 |
+| Windows 7 无 SP1 | ❌ | Chromium 108 不支持 |
+
+Windows 7 必须是 **SP1**，并建议安装 **KB4474419**（SHA-2 代码签名支持）与
+**KB4490628**。长期未更新的 Win7 可能因根证书 / SHA-2 缺失而无法启动现代 Chromium。
+这是运行时硬边界，不是打包参数能绕过的：Electron 22 已是最后一条支持 Win7 的版本线，
+且它已停止安全更新；如果不需要 Win7，应升级到当前 Electron。
+
+Win7 上若用**外部浏览器**打开网页预览，请用 Chrome 109 / Edge 109 / Firefox ESR 115；
+IE11 无法渲染这套现代 CSS。
+
+## 目录结构
 
 ```text
-npm ci → npm run build → dist copied to public → GitLab Pages
-```
-
-The live URL is **https://bio-age-dashboard-83cbf5.static.xyaax.com**. View it under
-**Settings → Pages** or the `pages` job in **CI/CD → Pipelines**.
-
-### Custom domain or own server
-
-See **[`deploy/README.md`](deploy/README.md)** and **[`deploy/nginx.conf`](deploy/nginx.conf)** for:
-
-- Binding `bio-age.xyaax.com` to GitLab Pages (CNAME / TXT verification)
-- Uploading `dist/` to a VPS with nginx, cache headers, CSP and `try_files`
-- DNS A records and `certbot --nginx`
-
-`bio-age.xyaax.com` currently has **no public DNS record**, so it is not live yet; the Pages
-`static.xyaax.com` address above is the working public link. Add the DNS records before claiming the
-brand domain.
-
-## Run the desktop app
-
-```bash
-npm run desktop      # build once, then launch Electron
-```
-
-On launch the desktop shell starts a small HTTP server on `0.0.0.0:4173` and loads the same production
-build from `127.0.0.1`. If port 4173 is taken, it automatically falls back to an ephemeral port and
-shows the real address in the Preview menu and share dialog.
-
-### Desktop security choices
-
-- `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`; the renderer sees only a small
-  frozen `window.bioAgeDesktop` bridge.
-- The local server serves only files under `dist/`, adds CSP, `nosniff`, `no-referrer` and
-  `frame-ancestors 'none'` headers.
-- External navigation and new windows are restricted to the local/LAN/public preview allowlist.
-- Permission requests (camera, mic, clipboard read, etc.) are rejected.
-- Set `BIOAGE_PREVIEW_HOST=127.0.0.1` before launch to bind the preview server to this computer only.
-  The default `0.0.0.0` enables the LAN preview.
-- On very old GPUs that render a black window on Windows 7, launch with `--disable-gpu` or set
-  `BIOAGE_DISABLE_GPU=1` to use software compositing.
-
-Logs are written to `%APPDATA%\Bio-Age\bio-age.log` (the folder is created on first launch).
-
-## Build the Windows EXEs
-
-```bash
-npm run dist:win        # x64 + ia32, NSIS installer + portable
-npm run dist:win:x64    # x64 only
-npm run dist:win:ia32   # 32-bit only
-```
-
-Output goes to `release/`. When both architectures are requested, electron-builder produces combined
-and per-architecture packages:
-
-| File | Architecture | Best for |
-| --- | --- | --- |
-| `Bio-Age-Setup-1.0.0.exe` | x64 + ia32 | One installer for every supported PC |
-| `Bio-Age-Setup-1.0.0-x64.exe` | x64 | 64-bit Windows 7 SP1 / 8 / 8.1 / 10 / 11 |
-| `Bio-Age-Setup-1.0.0-ia32.exe` | 32-bit | 32-bit Windows 7 SP1 / 8 / 8.1 / 10 |
-| `Bio-Age-Portable-1.0.0.exe` | x64 + ia32 | No-install portable launcher |
-| `Bio-Age-Portable-1.0.0-x64.exe` | x64 | No-install, 64-bit |
-| `Bio-Age-Portable-1.0.0-ia32.exe` | 32-bit | No-install, 32-bit Windows 7 |
-
-The installer is per-user, does not require administrator rights, and installs under
-`%LOCALAPPDATA%\Programs\Bio-Age`. The portable build extracts to a temporary folder at launch.
-
-The exe files are **unsigned**. Windows SmartScreen may show an “unknown publisher” warning; there is
-no code-signing certificate in this project.
-
-### Windows compatibility
-
-| OS | Status | Notes |
-| --- | --- | --- |
-| Windows 11 / 10 (64-bit) | ✅ built + launched here | Use x64 package |
-| Windows 10 (32-bit) | ✅ runtime-supported | Use ia32 package |
-| Windows 8.1 / 8 | ✅ runtime-supported | Electron 22 is the last supported line |
-| Windows 7 SP1 (64-bit) | ✅ runtime-supported, not run on physical Win7 here | Needs SP1 + SHA-2 updates |
-| Windows 7 SP1 (32-bit) | ✅ runtime-supported, not run on physical Win7 here | Use ia32; same updates |
-| Windows Vista / XP | ❌ | No supported Chromium/Electron runtime |
-| Windows 7 without SP1 | ❌ | Not supported by Chromium 108 |
-
-Windows 7 must be **Service Pack 1** and should have the SHA-2 servicing updates **KB4474419** and
-**KB4490628** installed. A machine that has not been updated since 2019 may fail to launch modern
-Chromium binaries. This is a hard runtime ceiling, not a packaging choice: Electron 22 is the last
-Electron line that supports Windows 7, and no current Chromium runs on XP or Vista.
-
-The desktop app itself renders with Chromium 108. For the **web preview in an external browser** on
-Windows 7, use Chrome 109, Edge 109 or Firefox ESR 115; Internet Explorer 11 cannot render this
-design (no `backdrop-filter` / modern CSS support).
-
-> **Legacy-runtime note:** Electron 22 is end-of-life and no longer receives Chromium security
-> patches. That is the cost of Windows 7 support. The app loads only local, bundled files, but if
-> Windows 7 is not a requirement, upgrade Electron to a current release.
-
-## Structure
-
-```
 src/
-  App.tsx                      Page shell, skip link, dialog state
-  index.css                    Self-hosted fonts, tokens, glass/grain/orbit utilities
+  App.tsx                    页面骨架、skip link、分享弹窗状态
+  i18n.tsx                   LocaleProvider、system/zh/en、全部双语文案
+  data/chapter3.ts           OSI 七层、TCP/IP 四层、封装五阶段、对比表、五题
   components/
-    Brand.tsx                  Mark + wordmark
-    Navbar.tsx                 Transparent → glass header, share button, mobile sheet
-    ShareButton.tsx            Navbar share affordance (web + desktop)
-    ShareDialog.tsx            QR + Local/LAN/Public links, copy/open, focus trap
-    Hero.tsx                   Asymmetric hero, atmosphere layers, press strip
-    DashboardPanel.tsx         Interactive dashboard mock (ring, systems, stats, sparkline)
-    SocialProof.tsx            Cohort numbers, member quote, footer
-    AssessmentDialog.tsx       Accessible intake modal + success state
-  types/desktop.d.ts           Preload bridge typings
+    Brand.tsx                七层横条 + 数据点 Logo
+    Navbar.tsx               双语导航、语言切换、分享、移动端抽屉
+    LanguageSwitcher.tsx     自动 / 中 / EN
+    Hero.tsx                 Hero 与章节导语
+    TransitConsole.tsx       数据包逐层下移的实时演示
+    ChapterOverview.tsx      3.1 导览、分层、协议、目标
+    LayerExplorer.tsx        七层 tab 与详情
+    LayerAnimation.tsx       七套 SVG 原理动画
+    EncapsulationLab.tsx     五阶段封装 / 解封装
+    TcpIpSection.tsx         3.3 四层 + 3.4 对比
+    KnowledgeCheck.tsx       五题自测
+    ShareDialog.tsx          二维码、三地址、复制 / 打开
+    Footer.tsx               页脚
 electron/
-  main.cjs                     Window, local HTTP server, public URL, Preview menu, security
-  preload.cjs                  contextBridge surface
-  public-url.txt               Deployed public address used by the desktop build
+  main.cjs                   窗口、内置静态服务器、预览菜单、安全策略
+  preload.cjs                冻结的预览桥
+  public-url.txt             公网地址
 build/
-  icon.svg / icon.png          App icon source and 512 px raster
-deploy/
-  README.md                    GitLab Pages, domain and VPS deployment runbook
-  nginx.conf                   Direct-server nginx site with CSP/cache rules
+  icon.svg / icon.png        NetArch 应用图标（七层横条 + 薄荷数据点）
 scripts/
-  capture.mjs                  Responsive web screenshots
-  interactions.mjs             Web interaction/focus tests
-  share-qa.mjs                 Share dialog/QR/clipboard/viewport tests
-  audit.mjs                    axe-core WCAG audit (page + intake + share)
-  desktop-qa.mjs               Raw-CDP Electron bridge/preview QA
-  make-icon.mjs                SVG → PNG icon render
-.gitlab-ci.yml                 Pages build and deploy
+  netarch-qa.mjs             1280 / 375、双语、tab、封装、自测、axe
+  netarch-a11y.mjs           axe 详细定位
+  desktop-qa-cdp.mjs         打包后 Electron 的 CDP 验证
+  make-icon.mjs              SVG → PNG 图标
+.gitlab-ci.yml               Pages 构建与部署
 ```
 
-## Design system
+## 设计 token
 
-| Token | Value | Use |
+| Token | 值 | 用途 |
 | --- | --- | --- |
-| `--bg` | `#090711` | Page ground |
-| `--surface` | `#20191f` | Surfaces |
-| `--clay` | `#442b29` | Warm mid-tone shadows |
-| `--copper` | `#764a3a` | Gradients, glow |
-| `--sand` | `#ae886f` | Accent, metadata |
-| `--shell` | `#d8bb9f` | Chips, highlights |
-| `--cream` | `#f4e9dc` | Primary text |
+| `ink` | `#090711` | 页面底色 |
+| `night` | `#0d0a12` | 次级底色 |
+| `surface` | `#20191f` | 面板 |
+| `clay` | `#442b29` | 暖色阴影 |
+| `copper` | `#764a3a` | 渐变与光晕 |
+| `sand` | `#ae886f` | 强调、元数据 |
+| `shell` | `#d8bb9f` | 高亮文字、边框 |
+| `cream` | `#f4e9dc` | 主文字 |
+| `signal` | `#93c9c2` | 网络 / 数据包强调色 |
 
-Type scale: 9–19 px UI/metadata, 26–40 px section stats, fluid 38–68 px hero headline
-(`clamp(2.4rem, 7.2vw, 4.25rem)`), Space Grotesk display at −0.045em tracking. Radii: 8 px chips,
-12 px buttons/inputs, 20 px panels/modals.
+字体：Inter（正文）+ Space Grotesk（标题 / 数字），全部本地自托管。圆角：8 px 小标签、
+12 px 按钮、20 px 面板 / 弹窗。
 
-## Interaction notes
+## 验证记录
 
-- Header becomes glass with a 1px bottom border after 16 px of scroll.
-- Mobile sheet locks body scroll and closes on `Esc` / link selection; it includes a Share preview row.
-- Dashboard sparkline range control (`7D / 30D / 90D`) swaps the series and velocity figure.
-- Stat cards lift on hover; ring fills and bars grow on first view.
-- “Start your assessment” / nav CTA open a keyboard-accessible intake dialog with focus trap,
-  focus restore and a success state.
-- Share dialog traps focus, closes on `Esc`/backdrop, restores focus to the Share button, switches the
-  QR when another address is selected, and copies via Clipboard API or a legacy fallback.
-- Every animation is transform/opacity only and is disabled under `prefers-reduced-motion`.
+- `npm run build`：TypeScript 零错误，Vite 产物正常。
+- 1280 / 375 两档：无横向溢出；中英文标题、`html lang`、导航、层 tab、封装步进、五题自测
+  均通过；axe-core 两档均 **0 violations**（含分享弹窗打开状态）。
+- 打包后的 x64 与 ia32 便携版均在本机启动成功，窗口标题正确，内置预览服务器返回 HTTP 200；
+  桌面桥返回本机 / 局域网 / 公网三种地址，分享弹窗正常。
+- Win7 实机未验证：本机没有 Windows 7 环境，兼容性结论基于 Electron 22 的官方支持范围与
+  PE / 运行时检查；正式分发给老机器前，建议先在目标 Win7 SP1 机器上做一次冷启动测试。
 
-## Accessibility & performance
+## 说明
 
-- Semantic landmarks, one `h1`, labelled regions, visible focus rings, skip link.
-- Icon-only controls carry `aria-label`; decorative SVG is `aria-hidden`.
-- Body/meta text meets WCAG AA against the dark palette; press wordmarks sit at 4.7:1.
-- Inputs are native, labelled and validated; dialogs use `role="dialog"` + `aria-modal`.
-- QR SVG exposes a `<title>`; share entries use `aria-pressed`, and copy status is `aria-live`.
-- Production bundle: ~336.5 kB JS (~105.4 kB gzip), ~42 kB CSS (~8.8 kB gzip), plus bundled fonts.
-- No external font or QR request; the offline build is fully styled.
-
-## QA
-
-Web, at 375 / 768 / 1024 / 1280 / 1536 px via local Edge:
-
-- No horizontal overflow at any width; the hero is exactly 900 px at 1280×900.
-- axe-core WCAG 2 A/AA: **0 violations** at 1280, 375, the intake dialog and the share dialog.
-- Interaction tests pass: range path changes, `7D` toggles, dialog focuses `intake-name`, `Esc`
-  closes, focus restores to “Start your assessment”, header becomes `rgba(9, 7, 17, 0.7)` +
-  `blur(24px)`, mobile menu links work.
-- Share QA passes at 1280 and 375, including the three-address desktop layout at 375 px: QR SVG
-  renders at 160 px with a title, copy produces the exact URL, the modal fits/scrolls within the
-  viewport, and focus returns to Share after `Esc`.
-
-Public site:
-
-- `https://bio-age-dashboard-83cbf5.static.xyaax.com` returns HTTP 200 (HTML + hashed JS/CSS).
-- `base: './'` makes assets resolve correctly under the Pages sub-path.
-
-Desktop, via Electron 22.3.27 remote debugging on this machine:
-
-- Preload bridge exposes `isDesktop`, `getPreviewInfo`, `openPreview`, `openExternal`,
-  `copyPreviewLink`.
-- Preview server returns HTTP 200 for `http://127.0.0.1:4173` and the LAN URL.
-- Both `Inter` and `Space Grotesk` report loaded (`document.fonts.check`).
-- Share dialog shows local, LAN and public addresses; QR opens the selected URL.
-- No runtime or console errors under the desktop CSP.
-
-```bash
-npm run preview
-node scripts/capture.mjs
-node scripts/interactions.mjs
-node scripts/share-qa.mjs
-node scripts/audit.mjs
-
-# desktop QA — run the app with a debugging port first:
-#   node_modules\.bin\electron.cmd . --remote-debugging-port=9333
-node scripts/desktop-qa.mjs
-```
-
-The web QA scripts use the local Microsoft Edge install and `playwright-core`; adjust the
-`executablePath` at the top of each script if Edge lives elsewhere. The desktop script uses raw CDP
-because Playwright’s `connectOverCDP` does not support Electron’s browser-context model.
-
-Windows 7 compatibility is configured against Electron’s official legacy-support ceiling; the
-deliverables in `release/` were built and launched on Windows 10/11 and have not been run on a
-physical Windows 7 machine in this environment.
+页面内容依据教材第 3 章目录与知识点重新组织、扩展和改写，不复制教材原文；动画为教学示意，
+用于理解分层、封装和协议协作，不表示真实协议栈的完整实现细节。

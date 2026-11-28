@@ -2,23 +2,26 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Menu, Share2, X } from 'lucide-react'
 import { Brand } from './Brand'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { ShareButton } from './ShareButton'
+import { useLocale, ui } from '../i18n'
 
 type NavbarProps = {
-  onStart: () => void
   onShare: () => void
 }
 
-const LINKS = [
-  { label: 'Dashboard', href: '#dashboard' },
-  { label: 'Method', href: '#method' },
-  { label: 'Members', href: '#proof' },
-]
-
-export function Navbar({ onStart, onShare }: NavbarProps) {
+export function Navbar({ onShare }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const reduce = useReducedMotion() ?? false
+  const { t } = useLocale()
+
+  const links = [
+    { label: t(ui.nav.overview), href: '#overview' },
+    { label: t(ui.nav.osi), href: '#layers' },
+    { label: t(ui.nav.encapsulation), href: '#encapsulation' },
+    { label: t(ui.nav.tcpip), href: '#tcpip' },
+  ]
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16)
@@ -41,9 +44,9 @@ export function Navbar({ onStart, onShare }: NavbarProps) {
     }
   }, [open])
 
-  const start = () => {
+  const shareFromMenu = () => {
     setOpen(false)
-    onStart()
+    onShare()
   }
 
   return (
@@ -61,23 +64,23 @@ export function Navbar({ onStart, onShare }: NavbarProps) {
         }`}
       >
         <nav
-          className="shell relative flex h-[72px] items-center justify-between gap-6"
-          aria-label="Primary navigation"
+          className="shell relative flex h-[72px] items-center justify-between gap-4"
+          aria-label={t(ui.nav.primaryAria)}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Brand href="#top" />
             <span className="hidden h-4 w-px bg-white/10 sm:block" aria-hidden="true" />
-            <span className="hidden text-[10px] font-medium uppercase tracking-[0.18em] text-faint sm:block">
-              Longevity OS
+            <span className="hidden max-w-[170px] text-[9px] font-medium uppercase leading-[1.3] tracking-[0.16em] text-faint lg:block">
+              {t(ui.brand.subtitle)}
             </span>
           </div>
 
-          <div className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-8 lg:flex">
-            {LINKS.map((link) => (
+          <div className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-6 xl:flex">
+            {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="group relative rounded-sm py-2 text-[12.5px] font-medium text-cream/60 transition-colors duration-300 hover:text-cream"
+                className="group relative rounded-sm py-2 text-[12px] font-medium text-cream/60 transition-colors duration-300 hover:text-cream"
               >
                 {link.label}
                 <span
@@ -88,27 +91,27 @@ export function Navbar({ onStart, onShare }: NavbarProps) {
             ))}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
+            <LanguageSwitcher className="hidden sm:inline-flex" />
             <ShareButton onClick={onShare} />
-            <button
-              type="button"
-              onClick={onStart}
-              className="group hidden h-9 items-center gap-1.5 rounded-[10px] bg-[linear-gradient(120deg,#d5b596_0%,#ae886f_52%,#8b5c46_100%)] px-4 text-[11.5px] font-semibold text-[#1a100c] shadow-[0_12px_30px_-16px_rgba(174,136,111,0.9)] transition duration-300 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_16px_34px_-14px_rgba(174,136,111,0.75)] active:translate-y-0 sm:inline-flex"
+            <a
+              href="#check"
+              className="group hidden h-9 items-center gap-1.5 rounded-[10px] bg-[linear-gradient(120deg,#d5b596_0%,#ae886f_52%,#8b5c46_100%)] px-3.5 text-[11px] font-semibold text-[#1a100c] shadow-[0_12px_30px_-16px_rgba(174,136,111,0.9)] transition duration-300 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_16px_34px_-14px_rgba(174,136,111,0.75)] active:translate-y-0 md:inline-flex"
             >
-              Get your Bio-Age
+              {t(ui.nav.cta)}
               <ArrowUpRight
                 className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
-            </button>
+            </a>
 
             <button
               type="button"
               onClick={() => setOpen((value) => !value)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-cream/80 transition-colors hover:border-white/20 hover:text-cream lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-cream/80 transition-colors hover:border-white/20 hover:text-cream xl:hidden"
               aria-expanded={open}
               aria-controls="mobile-nav"
-              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-label={open ? t(ui.nav.closeMenu) : t(ui.nav.openMenu)}
             >
               {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -124,11 +127,11 @@ export function Navbar({ onStart, onShare }: NavbarProps) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden border-b border-white/[0.06] bg-ink/80 backdrop-blur-xl lg:hidden"
+            className="overflow-hidden border-b border-white/[0.06] bg-ink/85 backdrop-blur-xl xl:hidden"
           >
             <div className="shell pb-6 pt-1">
               <div className="rounded-2xl border border-white/[0.08] bg-[#121016]/90 p-2.5">
-                {LINKS.map((link) => (
+                {links.map((link) => (
                   <a
                     key={link.href}
                     href={link.href}
@@ -140,32 +143,36 @@ export function Navbar({ onStart, onShare }: NavbarProps) {
                   </a>
                 ))}
                 <div className="my-2 h-px bg-white/[0.06]" aria-hidden="true" />
+                <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+                  <span className="text-[11px] uppercase tracking-[0.14em] text-faint">
+                    {t(ui.language.label)}
+                  </span>
+                  <LanguageSwitcher />
+                </div>
+                <div className="my-1.5 h-px bg-white/[0.06]" aria-hidden="true" />
                 <button
                   type="button"
-                  onClick={() => {
-                    setOpen(false)
-                    onShare()
-                  }}
+                  onClick={shareFromMenu}
                   className="flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-[14px] font-medium text-cream/80 transition-colors hover:bg-white/[0.04] hover:text-cream"
                 >
                   <span className="flex items-center gap-2.5">
                     <Share2 className="h-3.5 w-3.5 text-sand/80" aria-hidden="true" />
-                    Share preview
+                    {t(ui.nav.share)}
                   </span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-sand/60" aria-hidden="true" />
                 </button>
                 <div className="my-2 h-px bg-white/[0.06]" aria-hidden="true" />
-                <button
-                  type="button"
-                  onClick={start}
+                <a
+                  href="#check"
+                  onClick={() => setOpen(false)}
                   className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(120deg,#d5b596_0%,#ae886f_55%,#8b5c46_100%)] text-[13px] font-semibold text-[#1a100c]"
                 >
-                  Get your Bio-Age
+                  {t(ui.nav.cta)}
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                </a>
               </div>
               <p className="mt-3 px-1 text-[10px] uppercase tracking-[0.16em] text-faint">
-                64 biomarkers · One honest score
+                {t(ui.nav.note)}
               </p>
             </div>
           </motion.div>

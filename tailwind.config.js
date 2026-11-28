@@ -14,6 +14,7 @@ export default {
         cream: '#f4e9dc',
         muted: '#b7a493',
         faint: '#9a8776',
+        signal: '#93c9c2',
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],

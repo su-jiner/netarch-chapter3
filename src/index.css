@@ -22,6 +22,7 @@
     --cream: #f4e9dc;
     --muted: #b7a493;
     --faint: #9a8776;
+    --signal: #93c9c2;
     --border: rgba(216, 187, 159, 0.11);
     --glass: rgba(32, 25, 31, 0.55);
   }
@@ -52,6 +53,10 @@
   h2,
   h3 {
     text-wrap: balance;
+  }
+
+  section[id] {
+    scroll-margin-top: 88px;
   }
 
   p {
@@ -143,6 +148,29 @@
 
   .writing-vertical {
     writing-mode: vertical-rl;
+  }
+
+  /* Micro-labels are deliberately quiet, but still need enough contrast to be
+     legible on low-DPI Windows displays. Keep them above the 4.5:1 threshold. */
+  .text-faint\/40,
+  .text-faint\/45,
+  .text-faint\/50,
+  .text-faint\/55,
+  .text-faint\/60,
+  .text-faint\/65,
+  .text-faint\/70 {
+    color: #c6b2a1 !important;
+  }
+
+  .text-sand\/60,
+  .text-sand\/65,
+  .text-sand\/70,
+  .text-sand\/75 {
+    color: #decdb9 !important;
+  }
+
+  .text-signal\/55 {
+    color: #93c9c2 !important;
   }
 }
 

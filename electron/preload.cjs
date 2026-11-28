@@ -10,9 +10,11 @@ const desktopApi = Object.freeze({
 })
 
 try {
+  contextBridge.exposeInMainWorld('netArchDesktop', desktopApi)
+  // Keep the historical bridge name for builds that still reference it.
   contextBridge.exposeInMainWorld('bioAgeDesktop', desktopApi)
 } catch (error) {
   // A preload failure should be visible in the app log rather than silently
   // disabling the preview controls.
-  console.error('Bio-Age preload bridge failed:', error)
+  console.error('NetArch preload bridge failed:', error)
 }

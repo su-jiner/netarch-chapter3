@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Check, Copy, ExternalLink, Globe2, Monitor, Share2, Wifi, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { BrandMark } from './Brand'
+import { useLocale, ui } from '../i18n'
 import type { DesktopPreviewInfo } from '../types/desktop'
 
 type ShareDialogProps = {
@@ -30,13 +31,17 @@ function isLocalHost() {
   return ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
 }
 
-function buildEntries(info: DesktopPreviewInfo | null): ShareEntry[] {
+function buildEntries(
+  info: DesktopPreviewInfo | null,
+  t: (value: { zh: string; en: string }) => string,
+  localHost: boolean,
+): ShareEntry[] {
   if (!info) {
     return [
       {
         id: 'public',
-        label: 'This website',
-        hint: isLocalHost() ? 'Local preview' : 'Live deployment',
+        label: t(localHost ? ui.share.thisWindow : ui.share.public),
+        hint: t(localHost ? ui.share.localPreview : ui.share.liveDeployment),
         url: browserUrl(),
         icon: Globe2,
       },
@@ -47,8 +52,8 @@ function buildEntries(info: DesktopPreviewInfo | null): ShareEntry[] {
   if (info.publicUrl) {
     entries.push({
       id: 'public',
-      label: 'Public website',
-      hint: 'Works anywhere',
+      label: t(ui.share.public),
+      hint: t(ui.share.publicHint),
       url: info.publicUrl,
       icon: Globe2,
     })
@@ -56,8 +61,8 @@ function buildEntries(info: DesktopPreviewInfo | null): ShareEntry[] {
   if (info.lanUrl) {
     entries.push({
       id: 'lan',
-      label: 'Local network',
-      hint: 'Same Wi-Fi',
+      label: t(ui.share.lan),
+      hint: t(ui.share.lanHint),
       url: info.lanUrl,
       icon: Wifi,
     })
@@ -65,8 +70,8 @@ function buildEntries(info: DesktopPreviewInfo | null): ShareEntry[] {
   if (info.localUrl) {
     entries.push({
       id: 'local',
-      label: 'This computer',
-      hint: 'Only this PC',
+      label: t(ui.share.local),
+      hint: t(ui.share.localHint),
       url: info.localUrl,
       icon: Monitor,
     })
@@ -75,8 +80,8 @@ function buildEntries(info: DesktopPreviewInfo | null): ShareEntry[] {
   if (entries.length === 0) {
     entries.push({
       id: 'local',
-      label: 'This window',
-      hint: 'Local preview',
+      label: t(ui.share.thisWindow),
+      hint: t(ui.share.localPreview),
       url: browserUrl(),
       icon: Monitor,
     })
@@ -125,6 +130,7 @@ function displayUrl(url: string) {
 }
 
 export function ShareDialog({ open, onClose }: ShareDialogProps) {
+  const { t } = useLocale()
   const reduce = useReducedMotion() ?? false
   const panelRef = useRef<HTMLDivElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
@@ -135,7 +141,7 @@ export function ShareDialog({ open, onClose }: ShareDialogProps) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
 
   const isDesktop = Boolean(window.bioAgeDesktop)
-  const entries = useMemo(() => (loading ? [] : buildEntries(info)), [info, loading])
+  const entries = useMemo(() => (loading ? [] : buildEntries(info, t, isLocalHost())), [info, loading, t])
   const selected = entries.find((entry) => entry.id === selectedId) ?? entries[0] ?? null
 
   useEffect(() => {
@@ -291,13 +297,13 @@ export function ShareDialog({ open, onClose }: ShareDialogProps) {
                 <div className="flex items-center gap-2">
                   <BrandMark size={20} />
                   <span className="text-[8.5px] font-medium uppercase tracking-[0.2em] text-faint">
-                    Bio-Age preview
+                    {t(ui.share.eyebrow)}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Close share dialog"
+                  aria-label={t(ui.share.closeAria)}
                   className="grid h-8 w-8 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-cream/60 transition-colors hover:border-white/[0.16] hover:text-cream"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -308,11 +314,10 @@ export function ShareDialog({ open, onClose }: ShareDialogProps) {
                 id="share-title"
                 className="mt-6 font-display text-[28px] font-medium leading-[1.04] tracking-[-0.04em] text-cream sm:text-[30px]"
               >
-                Open it anywhere.
+                {t(ui.share.title)}
               </h2>
               <p id="share-copy" className="mt-2.5 max-w-[420px] text-[12.5px] leading-relaxed text-muted">
-                Scan the code for a phone, or copy a link for a teammate. Every address opens the
-                same live dashboard.
+                {t(ui.share.lead)}
               </p>
 
               {loading ? (
@@ -356,21 +361,22 @@ export function ShareDialog({ open, onClose }: ShareDialogProps) {
                             fgColor="#efdfca"
                             level="M"
                             marginSize={1}
-                            title={`QR code for ${selected.label}: ${selected.url}`}
+                            title={`${t(ui.share.scan)} · ${selected.label}`}
                           />
                         </div>
                         <div className="mt-2 flex items-center justify-between border-t border-white/[0.06] pt-2">
                           <span className="text-[8px] uppercase tracking-[0.16em] text-faint">
-                            Scan
+                            {t(ui.share.scan)}
                           </span>
                           <span className="text-[8px] uppercase tracking-[0.12em] text-sand">
-                            {selected.id === 'public' ? 'Public' : selected.id === 'lan' ? 'LAN' : 'Local'}
+                            {selected.label}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div role="group" aria-label="Available preview links" className="space-y-1.5 sm:space-y-2">
+                    <div className="min-w-0">
+                      <div role="group" aria-label={t(ui.share.entriesAria)} className="space-y-1.5 sm:space-y-2">
                       {entries.map((entry) => {
                         const Icon = entry.icon
                         const active = entry.id === selected.id
@@ -423,6 +429,20 @@ export function ShareDialog({ open, onClose }: ShareDialogProps) {
                           </button>
                         )
                       })}
+                      </div>
+                      <div className="mt-2 rounded-xl border border-white/[0.06] bg-white/[0.018] p-3">
+                        <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-sand/75">
+                          {t(ui.share.includes)}
+                        </p>
+                        <div className="mt-2 grid grid-cols-2 gap-1.5">
+                          {ui.share.chapterItems.map((item) => (
+                            <span key={item.en} className="flex items-center gap-1.5 text-[8.5px] text-cream/60">
+                              <span aria-hidden="true" className="h-1 w-1 rounded-full bg-signal/60" />
+                              {t(item)}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -442,7 +462,7 @@ export function ShareDialog({ open, onClose }: ShareDialogProps) {
                         <Copy className="relative h-3.5 w-3.5" aria-hidden="true" />
                       )}
                       <span className="relative">
-                        {copyState === 'copied' ? 'Copied' : 'Copy link'}
+                        {copyState === 'copied' ? t(ui.share.copied) : t(ui.share.copy)}
                       </span>
                     </button>
                     <button
@@ -451,21 +471,19 @@ export function ShareDialog({ open, onClose }: ShareDialogProps) {
                       className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.04] px-4 text-[12px] font-medium text-cream/80 transition-colors hover:border-white/[0.22] hover:bg-white/[0.06] hover:text-cream"
                     >
                       <ExternalLink className="h-3.5 w-3.5 text-sand/80" aria-hidden="true" />
-                      Open link
+                      {t(ui.share.open)}
                     </button>
                   </div>
 
                   <div className="mt-3 flex min-h-[16px] items-start justify-between gap-4">
                     <p className="max-w-[340px] text-[9.5px] leading-relaxed text-faint">
-                      {isDesktop
-                        ? 'LAN links work while this app is running. The public link is the deployed website.'
-                        : 'The QR code is generated on this device. Nothing is uploaded.'}
+                      {t(ui.share.note)}
                     </p>
                     <p className="shrink-0 text-[9.5px] text-shell" aria-live="polite">
                       {copyState === 'copied'
-                        ? 'Link copied'
+                        ? t(ui.share.copiedStatus)
                         : copyState === 'error'
-                          ? 'Copy failed — select the address above'
+                          ? t(ui.share.copyError)
                           : ''}
                     </p>
                   </div>
@@ -473,17 +491,15 @@ export function ShareDialog({ open, onClose }: ShareDialogProps) {
                   {missingPublic ? (
                     <p className="mt-1 flex items-center gap-1.5 text-[9px] leading-relaxed text-faint">
                       <Share2 className="h-2.5 w-2.5 text-sand/50" aria-hidden="true" />
-                      The public address appears here once this build is connected to the live Pages site.
+                      {t(ui.share.missingPublic)}
                     </p>
                   ) : null}
                 </>
               ) : (
                 <div className="mt-8 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-6 text-center">
                   <Share2 className="mx-auto h-5 w-5 text-sand/70" aria-hidden="true" />
-                  <p className="mt-3 text-[12px] text-muted">No preview address is available yet.</p>
-                  <p className="mt-1 text-[10px] text-faint">
-                    Run the web build, then open the desktop app or deploy to Pages.
-                  </p>
+                  <p className="mt-3 text-[12px] text-muted">{t(ui.share.emptyTitle)}</p>
+                  <p className="mt-1 text-[10px] text-faint">{t(ui.share.emptyBody)}</p>
                 </div>
               )}
             </div>

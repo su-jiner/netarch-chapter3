@@ -1,11 +1,11 @@
 {
-  "name": "bio-age-dashboard",
+  "name": "netarch-chapter3",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
-  "description": "Bio-Age longevity dashboard — accessible web preview and a Windows 7-compatible desktop build.",
-  "author": "Bio-Age Labs",
+  "description": "NetArch Chapter 3 — interactive OSI & TCP/IP study page with a Windows 7-compatible desktop build.",
+  "author": "NetArch",
   "scripts": {
     "dev": "vite",
     "dev:lan": "vite --host 0.0.0.0 --port 5173",
@@ -41,8 +41,8 @@
     "ws": "^8.23.0"
   },
   "build": {
-    "appId": "com.bioage.dashboard",
-    "productName": "Bio-Age",
+    "appId": "com.netarch.chapter3",
+    "productName": "NetArch",
     "asar": true,
     "compression": "maximum",
     "npmRebuild": false,
@@ -70,20 +70,20 @@
       ]
     },
     "nsis": {
-      "artifactName": "Bio-Age-Setup-${version}-${arch}.${ext}",
+      "artifactName": "NetArch-Setup-${version}-${arch}.${ext}",
       "oneClick": false,
       "perMachine": false,
       "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Bio-Age",
-      "uninstallDisplayName": "Bio-Age",
+      "shortcutName": "NetArch",
+      "uninstallDisplayName": "NetArch — 网络体系结构",
       "deleteAppDataOnUninstall": false,
       "runAfterFinish": true
     },
     "portable": {
-      "artifactName": "Bio-Age-Portable-${version}-${arch}.${ext}",
+      "artifactName": "NetArch-Portable-${version}-${arch}.${ext}",
       "requestExecutionLevel": "user"
     }
   },

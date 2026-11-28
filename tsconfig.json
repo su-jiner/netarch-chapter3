@@ -16,5 +16,22 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": [
+    "src/components/AssessmentDialog.tsx",
+    "src/components/SocialProof.tsx",
+    "src/components/DashboardPanel.tsx",
+    "src/components/CellAtlasPanel.tsx",
+    "src/components/SectionIntro.tsx",
+    "src/components/ScaleSection.tsx",
+    "src/components/ThreadsSection.tsx",
+    "src/components/CellAtlasSection.tsx",
+    "src/components/TimelineSection.tsx",
+    "src/components/MethodSection.tsx",
+    "src/components/MythsSection.tsx",
+    "src/components/GlossarySection.tsx",
+    "src/components/ScrollMorphHero.tsx",
+    "src/components/ReadingPathsSection.tsx",
+    "src/components/ClosingSection.tsx"
+  ]
 }

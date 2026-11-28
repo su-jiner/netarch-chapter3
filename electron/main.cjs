@@ -1,4 +1,4 @@
-/* Bio-Age desktop shell.
+/* NetArch desktop shell.
  * Runs on Electron 22.3.27 — the last Electron line that supports Windows 7 SP1,
  * Windows 8 and Windows 8.1 (Chromium 108). Do not upgrade Electron without
  * accepting the loss of Windows 7 support.
@@ -21,14 +21,19 @@ const path = require('node:path')
 
 const DIST_DIR = path.resolve(__dirname, '..', 'dist')
 const INDEX_FILE = path.join(DIST_DIR, 'index.html')
-const BIND_HOST = process.env.BIOAGE_PREVIEW_HOST || '0.0.0.0'
+const BIND_HOST = process.env.NETARCH_PREVIEW_HOST || process.env.BIOAGE_PREVIEW_HOST || '0.0.0.0'
 const PREFERRED_PORT = 4173
 
-app.setName('Bio-Age')
+app.setName('NetArch')
 
 let mainWindow = null
 let previewServer = null
 let previewInfo = { localUrl: '', lanUrl: null, publicUrl: null }
+
+function isChineseLocale() {
+  const locale = (process.env.LC_ALL || process.env.LANG || app.getLocale() || '').toLowerCase()
+  return locale.startsWith('zh')
+}
 
 const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
@@ -58,7 +63,7 @@ const SECURITY_HEADERS = {
 
 function log(message) {
   try {
-    const file = path.join(app.getPath('userData'), 'bio-age.log')
+    const file = path.join(app.getPath('userData'), 'netarch.log')
     fs.appendFileSync(file, `[${new Date().toISOString()}] ${message}\n`)
   } catch {
     // Logging must never break the app.
@@ -124,7 +129,7 @@ function readUrlFile(file) {
  * exe. Nothing is invented here — an empty config means "not deployed yet".
  */
 function readPublicUrl() {
-  const fromEnv = normalizeHttpUrl(process.env.BIOAGE_PUBLIC_URL)
+  const fromEnv = normalizeHttpUrl(process.env.NETARCH_PUBLIC_URL || process.env.BIOAGE_PUBLIC_URL)
   if (fromEnv) return fromEnv
 
   const portableDir = process.env.PORTABLE_EXECUTABLE_DIR
@@ -294,40 +299,55 @@ function copyPreviewLink(scope) {
 }
 
 async function showPreviewAddresses() {
+  const zh = isChineseLocale()
   const actions = [
-    { label: 'Copy local link', run: () => copyPreviewLink('local') },
+    { label: zh ? '复制本机链接' : 'Copy local link', run: () => copyPreviewLink('local') },
   ]
   if (previewInfo.lanUrl) {
-    actions.push({ label: 'Copy LAN link', run: () => copyPreviewLink('lan') })
+    actions.push({ label: zh ? '复制局域网链接' : 'Copy LAN link', run: () => copyPreviewLink('lan') })
   }
   if (previewInfo.publicUrl) {
-    actions.push({ label: 'Copy public link', run: () => copyPreviewLink('public') })
+    actions.push({ label: zh ? '复制公网链接' : 'Copy public link', run: () => copyPreviewLink('public') })
     actions.push({
-      label: 'Open public website',
+      label: zh ? '打开公网网站' : 'Open public website',
       run: () => openExternalUrl(previewInfo.publicUrl),
     })
   }
-  actions.push({ label: 'Open local preview', run: openPreviewInBrowser })
+  actions.push({ label: zh ? '打开本机预览' : 'Open local preview', run: openPreviewInBrowser })
 
   const closeIndex = actions.length
-  const detail = [
-    `This computer:  ${previewInfo.localUrl}`,
-    `Same network:   ${previewInfo.lanUrl || 'Not available (bound to localhost)'}`,
-    `Public website: ${previewInfo.publicUrl || 'Not configured in this build'}`,
-    '',
-    'The LAN address works for phones and other computers on the same Wi-Fi.',
-    'If Windows Firewall asks, allow Bio-Age access on private networks.',
-    '',
-    'Desktop app runs Chromium 108. For the web preview on Windows 7, use a',
-    'modern browser such as Chrome 109, Edge 109 or Firefox ESR.',
-  ].join('\n')
+  const detail = zh
+    ? [
+        `本机：      ${previewInfo.localUrl}`,
+        `同一网络：  ${previewInfo.lanUrl || '不可用（仅绑定本机）'}`,
+        `公网网站：  ${previewInfo.publicUrl || '此版本尚未配置'}`,
+        '',
+        '局域网地址可供同一 Wi-Fi 下的手机和其他电脑访问。',
+        '如果 Windows 防火墙弹出提示，请在专用网络中允许 NetArch。',
+        '',
+        '桌面端使用 Chromium 108。若要在 Windows 7 上访问网页版，请使用',
+        'Chrome 109、Edge 109 或 Firefox ESR 等仍支持该系统的浏览器。',
+      ].join('\n')
+    : [
+        `This computer:  ${previewInfo.localUrl}`,
+        `Same network:   ${previewInfo.lanUrl || 'Not available (bound to localhost)'}`,
+        `Public website: ${previewInfo.publicUrl || 'Not configured in this build'}`,
+        '',
+        'The LAN address works for phones and other computers on the same Wi-Fi.',
+        'If Windows Firewall asks, allow NetArch access on private networks.',
+        '',
+        'Desktop app runs Chromium 108. For the web preview on Windows 7, use a',
+        'modern browser such as Chrome 109, Edge 109 or Firefox ESR.',
+      ].join('\n')
 
   const result = await dialog.showMessageBox(mainWindow, {
     type: 'info',
-    title: 'Bio-Age preview addresses',
-    message: 'The same build is available locally, on your LAN and on the web.',
+    title: zh ? 'NetArch 预览地址' : 'NetArch preview addresses',
+    message: zh
+      ? '同一份内容可在本机、局域网和公网访问。'
+      : 'The same build is available locally, on your LAN and on the web.',
     detail,
-    buttons: [...actions.map((action) => action.label), 'Close'],
+    buttons: [...actions.map((action) => action.label), zh ? '关闭' : 'Close'],
     defaultId: closeIndex,
     cancelId: closeIndex,
     noLink: true,
@@ -336,90 +356,151 @@ async function showPreviewAddresses() {
   if (result.response >= 0 && result.response < actions.length) {
     const selected = actions[result.response]
     if (!selected.run()) {
-      dialog.showErrorBox('Nothing to copy', 'That preview address is not available.')
+      dialog.showErrorBox(
+        zh ? '没有可复制的内容' : 'Nothing to copy',
+        zh ? '该预览地址当前不可用。' : 'That preview address is not available.',
+      )
     }
   }
 }
 
 function buildApplicationMenu() {
+  const zh = isChineseLocale()
+  const labels = zh
+    ? {
+        file: '文件',
+        exit: '退出 NetArch',
+        preview: '预览',
+        openWeb: '在浏览器中打开网页预览',
+        openPublic: '打开公网网站',
+        copyLocal: '复制本机预览链接',
+        copyLan: '复制局域网预览链接',
+        copyPublic: '复制公网链接',
+        addresses: '显示预览地址…',
+        view: '视图',
+        reload: '重新加载',
+        forceReload: '强制重新加载',
+        devtools: '开发者工具',
+        resetZoom: '实际大小',
+        zoomIn: '放大',
+        zoomOut: '缩小',
+        fullscreen: '全屏',
+        help: '帮助',
+        about: '关于 NetArch',
+      }
+    : {
+        file: 'File',
+        exit: 'Exit NetArch',
+        preview: 'Preview',
+        openWeb: 'Open Web Preview in Browser',
+        openPublic: 'Open Public Website',
+        copyLocal: 'Copy Local Preview Link',
+        copyLan: 'Copy LAN Preview Link',
+        copyPublic: 'Copy Public Link',
+        addresses: 'Show Preview Addresses…',
+        view: 'View',
+        reload: 'Reload',
+        forceReload: 'Force Reload',
+        devtools: 'Developer Tools',
+        resetZoom: 'Actual Size',
+        zoomIn: 'Zoom In',
+        zoomOut: 'Zoom Out',
+        fullscreen: 'Toggle Full Screen',
+        help: 'Help',
+        about: 'About NetArch',
+      }
+
   const template = [
     {
-      label: 'File',
-      submenu: [{ role: 'quit', label: 'Exit Bio-Age' }],
+      label: labels.file,
+      submenu: [{ role: 'quit', label: labels.exit }],
     },
     {
-      label: 'Preview',
+      label: labels.preview,
       submenu: [
         {
-          label: 'Open Web Preview in Browser',
+          label: labels.openWeb,
           accelerator: 'CmdOrCtrl+Shift+P',
           click: openPreviewInBrowser,
         },
         {
-          label: 'Open Public Website',
+          label: labels.openPublic,
           enabled: Boolean(previewInfo.publicUrl),
           click: () => openExternalUrl(previewInfo.publicUrl),
         },
         { type: 'separator' },
         {
-          label: 'Copy Local Preview Link',
+          label: labels.copyLocal,
           click: () => copyPreviewLink('local'),
         },
         {
-          label: 'Copy LAN Preview Link',
+          label: labels.copyLan,
           enabled: Boolean(previewInfo.lanUrl),
           click: () => copyPreviewLink('lan'),
         },
         {
-          label: 'Copy Public Link',
+          label: labels.copyPublic,
           enabled: Boolean(previewInfo.publicUrl),
           click: () => copyPreviewLink('public'),
         },
         { type: 'separator' },
         {
-          label: 'Show Preview Addresses…',
+          label: labels.addresses,
           click: showPreviewAddresses,
         },
       ],
     },
     {
-      label: 'View',
+      label: labels.view,
       submenu: [
-        { role: 'reload' },
-        { role: 'forceReload' },
-        { role: 'toggleDevTools' },
+        { role: 'reload', label: labels.reload },
+        { role: 'forceReload', label: labels.forceReload },
+        { role: 'toggleDevTools', label: labels.devtools },
         { type: 'separator' },
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
-        { role: 'zoomOut' },
+        { role: 'resetZoom', label: labels.resetZoom },
+        { role: 'zoomIn', label: labels.zoomIn },
+        { role: 'zoomOut', label: labels.zoomOut },
         { type: 'separator' },
-        { role: 'togglefullscreen' },
+        { role: 'togglefullscreen', label: labels.fullscreen },
       ],
     },
     {
-      label: 'Help',
+      label: labels.help,
       submenu: [
         {
-          label: 'About Bio-Age',
+          label: labels.about,
           click: () => {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
-              title: 'About Bio-Age',
-              message: 'Bio-Age — longevity dashboard',
-              detail: [
-                `Version ${app.getVersion()}`,
-                'Electron 22 / Chromium 108 desktop shell',
-                'Includes Windows 7 SP1, 8, 8.1, 10 and 11 support.',
-                '',
-                `Web preview: ${previewInfo.localUrl}`,
-                previewInfo.lanUrl ? `LAN preview: ${previewInfo.lanUrl}` : '',
-                previewInfo.publicUrl ? `Public website: ${previewInfo.publicUrl}` : '',
-                '',
-                'Windows support: 7 SP1, 8, 8.1, 10, 11 (x64 and ia32).',
-              ]
+              title: zh ? '关于 NetArch' : 'About NetArch',
+              message: zh ? 'NetArch — 第 3 章网络体系结构' : 'NetArch — Chapter 3 Network Architecture',
+              detail: (zh
+                ? [
+                    `版本 ${app.getVersion()}`,
+                    'Electron 22 / Chromium 108 桌面外壳',
+                    '支持 Windows 7 SP1、8、8.1、10 和 11。',
+                    '',
+                    `本机预览：${previewInfo.localUrl}`,
+                    previewInfo.lanUrl ? `局域网预览：${previewInfo.lanUrl}` : '',
+                    previewInfo.publicUrl ? `公网网站：${previewInfo.publicUrl}` : '',
+                    '',
+                    'Windows 支持：7 SP1、8、8.1、10、11（x64 与 ia32）。',
+                  ]
+                : [
+                    `Version ${app.getVersion()}`,
+                    'Electron 22 / Chromium 108 desktop shell',
+                    'Includes Windows 7 SP1, 8, 8.1, 10 and 11 support.',
+                    '',
+                    `Local preview: ${previewInfo.localUrl}`,
+                    previewInfo.lanUrl ? `LAN preview: ${previewInfo.lanUrl}` : '',
+                    previewInfo.publicUrl ? `Public website: ${previewInfo.publicUrl}` : '',
+                    '',
+                    'Windows support: 7 SP1, 8, 8.1, 10, 11 (x64 and ia32).',
+                  ]
+              )
                 .filter(Boolean)
                 .join('\n'),
-              buttons: ['Close'],
+              buttons: [zh ? '关闭' : 'Close'],
               noLink: true,
             })
           },
@@ -442,7 +523,7 @@ function createMainWindow() {
     minWidth: 800,
     minHeight: 520,
     show: false,
-    title: 'Bio-Age — Longevity Dashboard',
+    title: isChineseLocale() ? 'NetArch — 网络体系结构 · 第 3 章' : 'NetArch — Network Architecture · Chapter 3',
     backgroundColor: '#090711',
     autoHideMenuBar: false,
     webPreferences: {
@@ -504,12 +585,12 @@ const gotTheLock = app.requestSingleInstanceLock()
 if (!gotTheLock) {
   app.quit()
 } else {
-  app.setAppUserModelId('com.bioage.dashboard')
+  app.setAppUserModelId('com.netarch.chapter3')
   nativeTheme.themeSource = 'dark'
 
   // Must be called before the app is ready. Useful on very old Windows 7 GPUs
   // that produce a black or flickering window with hardware compositing.
-  if (process.env.BIOAGE_DISABLE_GPU === '1' || process.argv.includes('--disable-gpu')) {
+  if (process.env.NETARCH_DISABLE_GPU === '1' || process.env.BIOAGE_DISABLE_GPU === '1' || process.argv.includes('--disable-gpu')) {
     app.disableHardwareAcceleration()
   }
 
@@ -521,9 +602,12 @@ if (!gotTheLock) {
 
   app.whenReady().then(async () => {
     if (!fs.existsSync(INDEX_FILE)) {
+      const zh = isChineseLocale()
       dialog.showErrorBox(
-        'The web build is missing',
-        'Run "npm run build" before starting the desktop app, or use the packaged Bio-Age installer.'
+        zh ? '缺少网页构建' : 'The web build is missing',
+        zh
+          ? '请先运行“npm run build”，再启动桌面端，或使用打包好的 NetArch 安装程序。'
+          : 'Run "npm run build" before starting the desktop app, or use the packaged NetArch installer.',
       )
       app.quit()
       return
@@ -534,10 +618,13 @@ if (!gotTheLock) {
       buildApplicationMenu()
       createMainWindow()
     } catch (error) {
+      const zh = isChineseLocale()
       log(`Startup failed: ${error.stack || error.message}`)
       dialog.showErrorBox(
-        'Bio-Age could not start',
-        `The local preview server could not be started.\n\n${error.message}\n\nSee bio-age.log in the app data folder.`
+        zh ? 'NetArch 无法启动' : 'NetArch could not start',
+        zh
+          ? `本地预览服务启动失败。\n\n${error.message}\n\n请查看应用数据目录中的 netarch.log。`
+          : `The local preview server could not be started.\n\n${error.message}\n\nSee netarch.log in the app data folder.`,
       )
       app.quit()
     }
